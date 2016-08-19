@@ -1,0 +1,6 @@
+Welcome to the bgbtech_bsvm2 wiki!
+
+[[BGBScript2]]
+
+[[BSVM2 ByteCode ISA]]
+[[BSVM2 ByteCode Packaging]]

@@ -68,6 +68,12 @@ Naming and Functions
 *** Similar for things 'MyLib_SetStr(obj, MYLIB_NAME, "FooObj");' vs 'obj->name="FooIbj";'
 *** The internal mechanisms needed to pull this off typically come back to bite later on.
 **** And, in C++, it isn't exactly hard to provide a cosmetic-only wrapper for this.
+* Provide some flexibility for how API functions may be accessed.
+** Such as via direct exported symbols, or via a "MyLib_GetProcAddress()" or similar function.
+** A COM style VTable interface may be usable, but isn't ideal as the sole canonical interface.
+*** This is a more fragile style if compared with the "GetProcAddress()" style.
+*** An interface may still require a means to retrieve newer or different versions of the interface.
+*** Granted, it is typically more convenient up-front, but deals less gracefully with API versioning.
 
 Representations
 * Strings for symbolic data is best used sparingly.
@@ -82,6 +88,15 @@ Representations
 ** Common as it is, 32-bit RGBA is not the end-all/be-all of pixel formats.
 ** Explicit strides may allow expressing a sub-image or performing low-cost image scaling.
 *** They may also be more friendly dealing data shared with other APIs which require a special data alignment.
+* Simple flat data is preferable to complex structured data.
+** For example, vertex data as an array of floats with a stride, vs an array of Vertex structures.
+** This is typically easier to extend later, and can be more flexible for the application.
+* Data formats should be kept reasonably compact and efficient.
+** Bulky or computationally expensive data representations don't scale well.
+** Things tend to scale by needing more data, not the same amount of data but in much higher numerical precision.
+*** Chances are if "float" is sufficient initially, it will be sufficient later.
+*** Similar for values which can't reasonably be expected to get much larger in the future.
+*** An array of 32-bit int values is a waste vs an array of bytes if the values never go outside byte range.
 
 Other Thoughts
 * Unless very specific to the purpose of the library:

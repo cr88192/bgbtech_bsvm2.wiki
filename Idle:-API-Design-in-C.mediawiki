@@ -3,11 +3,14 @@ General
 
 === Data and Memory ===
 
-Data and Memory
+Global State
 * Avoid use of global variables.
 ** A global "may" be implemented as an implicit getter/setter macro, but use with caution.
 ** Similarly, avoid or minimize the use of global state.
 *** Things like texture/buffer/object/... binding in GL is an example of something to avoid.
+* Each API call should be given the relevant objects to which it applies.
+** At the top-level, this means the context to which it applies.
+** The context may be optional for objects, if the object is sufficient to identify its context.
 
 Ownership
 * Memory/Pointers should not transfer ownership.
@@ -40,11 +43,20 @@ Structs
 ** Non C languages will typically have a much harder time with structs passed/returned by value than via a pointer.
 ** In some cases this is justifiable as a means of exposing an extended or abstract data-type.
 *** Or, in C, the annoyance that there is basically no other way to prevent implicit value conversion.
+
+Meta Objects
 * Minimize use of extraneous "meta objects".
-** An application cares about the objects it is using, not about managing or organizing them.
+** An application cares about the objects it needs to use, not about managing or organizing them.
 ** List, Collection, ... objects should be minimized.
 *** Instead, the relevant parent object should implicitly manage how its children are contained within.
-**** Partial exception is these sorts of collections 'are' the API.
+*** Partial exception if these sorts of collections 'are' the API.
+
+Handles
+* Typically an opaque reference or pointer.
+* Should be big enough to reliably and unambiguously identify the objects in use.
+** An integer value may not be sufficient without reliance on either global state or requiring an explicit context to be given.
+* It may make sense to wrap a reference or handle in a struct to avoid implicit conversion.
+** In which case, the actual contents are to be assumed off-limits to the application.
 
 
 === Naming and Functions ===

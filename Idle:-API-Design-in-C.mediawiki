@@ -1,11 +1,15 @@
 General
 * Some "rules of thumb" for designing C APIs
 
+=== Data and Memory ===
+
 Data and Memory
 * Avoid use of global variables.
 ** A global "may" be implemented as an implicit getter/setter macro, but use with caution.
 ** Similarly, avoid or minimize the use of global state.
 *** Things like texture/buffer/object/... binding in GL is an example of something to avoid.
+
+Ownership
 * Memory/Pointers should not transfer ownership.
 ** With the partial exception of functions to create or destroy objects.
 *** In this case, the API will implicitly still retain ownership of the underlying memory.
@@ -16,6 +20,8 @@ Data and Memory
 **** The application merely temporarily hold the buffer, but does not gain ownership.
 **** The application will then release the buffer once the operation is complete.
 **** This should be used sparingly unless significant for overall performance.
+
+Structs
 * Use structs with caution.
 ** Be very deliberate about which structures may cross the API boundary, and how they are used.
 ** Avoid exposing raw internal structures used by the library.
@@ -40,11 +46,20 @@ Data and Memory
 *** Instead, the relevant parent object should implicitly manage how its children are contained within.
 **** Partial exception is these sorts of collections 'are' the API.
 
-Naming and Functions
+
+=== Naming and Functions ===
+
+Naming
 * Any names for types or functions should be prefixed by a shorthand name of the library.
 ** The prefix should ideally be long and unique enough to avoid accidental clashes.
 ** But, not so long as to needlessly punish those who use the library.
 *** It is easier to shorten a long name with a macro than to 'fix' an unintended name clash.
+* Generally 'FirstLettersAreCapital' seems like a sane default for function names.
+* Underscores can be used as a separator, 'MyLib_SomeFunction'.
+* Starting with a lower-case latter seems generally more appropriate for variables.
+** Maybe refrain from prefixing variable names with the type, as this isn't terribly useful.
+
+Functions
 * Avoid needless over-specialization of functions.
 ** Data access functions should be abstract and general purpose.
 ** The specifics of what the function does will depend on what it is given.
@@ -75,6 +90,8 @@ Naming and Functions
 *** An interface may still require a means to retrieve newer or different versions of the interface.
 *** Granted, it is typically more convenient up-front, but deals less gracefully with API versioning.
 
+=== Data Representation ===
+
 Representations
 * Strings for symbolic data is best used sparingly.
 ** String comparison and processing can easily waste clock cycles vs numeric values or handles.
@@ -97,6 +114,9 @@ Representations
 *** Chances are if "float" is sufficient initially, it will be sufficient later.
 *** Similar for values which can't reasonably be expected to get much larger in the future.
 *** An array of 32-bit int values is a waste vs an array of bytes if the values never go outside byte range.
+
+
+=== Misc ===
 
 Other Thoughts
 * Unless very specific to the purpose of the library:

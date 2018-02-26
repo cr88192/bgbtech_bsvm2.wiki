@@ -70,4 +70,22 @@ Naming and Functions
 **** And, in C++, it isn't exactly hard to provide a cosmetic-only wrapper for this.
 
 Representations
-* Strings are to be used sparingly.
+* Strings for symbolic data is best used sparingly.
+** String comparison and processing can easily waste clock cycles vs numeric values or handles.
+*** There is no particularly good way to "switch" based on a string.
+**** Nor use a string as an index into an array.
+*** Repetitive strings may needlessly waste memory.
+**** Potentially, nearly every translation unit may have redundant copies of the same strings.
+*** If a string is used, it is better to explicitly intern it and use a handle for the API interface.
+* Pixel Data
+** Provide a way to express pixel format and stride, in addition to resolution.
+** Common as it is, 32-bit RGBA is not the end-all/be-all of pixel formats.
+** Explicit strides may allow expressing a sub-image or performing low-cost image scaling.
+*** They may also be more friendly dealing data shared with other APIs which require a special data alignment.
+
+Other Thoughts
+* Unless very specific to the purpose of the library:
+** Don't hijack "main()", nor assume hijacking "main()" to be a "sensible default".
+** Don't hook or redirect basic OS or C library functions.
+** Don't call "abort()", "fork()", or generate signals.
+** Or, basically, don't do stuff that doesn't play well with other parts of the system.

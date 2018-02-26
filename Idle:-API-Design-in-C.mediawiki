@@ -1,0 +1,73 @@
+General
+* Some "rules of thumb" for designing C APIs
+
+Data and Memory
+* Avoid use of global variables.
+** A global "may" be implemented as an implicit getter/setter macro, but use with caution.
+** Similarly, avoid or minimize the use of global state.
+*** Things like texture/buffer/object/... binding in GL is an example of something to avoid.
+* Memory/Pointers should not transfer ownership.
+** With the partial exception of functions to create or destroy objects.
+*** In this case, the API will implicitly still retain ownership of the underlying memory.
+** User-supplied memory or pointers should in no case be "held" by the API.
+** If the data is needed after the call, it should be copied somewhere else internally.
+*** If this is not viable, the ABI should ideally provide a buffer to copy into instead.
+*** Similarly, operations should either copy-out, or provide a buffer to copy from.
+**** The application merely temporarily hold the buffer, but does not gain ownership.
+**** The application will then release the buffer once the operation is complete.
+**** This should be used sparingly unless significant for overall performance.
+* Use structs with caution.
+** Be very deliberate about which structures may cross the API boundary, and how they are used.
+** Avoid exposing raw internal structures used by the library.
+*** Pointers to objects holding "live data" objects should not cross the API boundary.
+*** Application code should not hold raw pointers to structures internal to the library.
+** Avoid otherwise munging, casting, or appending onto existing structs.
+*** This generally creates a mess.
+*** If sub-typing is involved, it should not be exposed in this way.
+**** Find some other way to express the supertype/subtype relationship.
+*** If unavoidable, have a way to mark the type, size, and version of the structure.
+**** example: FooMyObject and FooMyObjectExV2, with an explicit version field.
+**** The API should not assume a newer or larger structure type without the expected value.
+**** The API should not trust or use structures with unknown or unexpected values.
+* Passing structs by value should be used with caution.
+** This is more sensitive to exposing ABI and version issues.
+** Non C languages will typically have a much harder time with structs passed/returned by value than via a pointer.
+** In some cases this is justifiable as a means of exposing an extended or abstract data-type.
+*** Or, in C, the annoyance that there is basically no other way to prevent implicit value conversion.
+* Minimize use of extraneous "meta objects".
+** An application cares about the objects it is using, not about managing or organizing them.
+** List, Collection, ... objects should be minimized.
+*** Instead, the relevant parent object should implicitly manage how its children are contained within.
+**** Partial exception is these sorts of collections 'are' the API.
+
+Naming and Functions
+* Any names for types or functions should be prefixed by a shorthand name of the library.
+** The prefix should ideally be long and unique enough to avoid accidental clashes.
+** But, not so long as to needlessly punish those who use the library.
+*** It is easier to shorten a long name with a macro than to 'fix' an unintended name clash.
+* Avoid needless over-specialization of functions.
+** Data access functions should be abstract and general purpose.
+** The specifics of what the function does will depend on what it is given.
+*** A function will Get or Set a field of a given type.
+*** An function should be able to infer the type of object from its handle.
+*** The field to get or set should be given explicitly.
+**** The field may be either a magic constant value or a handle.
+**** In the latter case, provide a means of mapping a name to a handle.
+**** The use of constants and dynamic symbolic names need not be mutually exclusive.
+** Avoid designing API functions as if they were method calls to instances of a particular object class.
+*** Typical actions will consist of getting/setting data, or initiating an action.
+*** Action functions should be general, rather than exposing functions for specific actions by specific objects.
+**** The specific action intended will be figured out based on the object given and action name or type.
+** Limit the number of parameters to a function to those needed for the specific action.
+*** Avoid trying to supply "anything which might possibly be relevant" in the argument list.
+*** Provide some other means to express these values for cases where they are needed.
+* Don't bother trying to mimic OO style "obj.method(args...)" or "obj->method(args...)" syntax.
+** This is basically irrelevant.
+** "MyLib_DoAThing(obj, MYLIB_THING, args...)" may work out plenty sufficient.
+*** There are many things worse than a little extra typing or "ugly syntax".
+*** Similar for things 'MyLib_SetStr(obj, MYLIB_NAME, "FooObj");' vs 'obj->name="FooIbj";'
+*** The internal mechanisms needed to pull this off typically come back to bite later on.
+**** And, in C++, it isn't exactly hard to provide a cosmetic-only wrapper for this.
+
+Representations
+* Strings are to be used sparingly.

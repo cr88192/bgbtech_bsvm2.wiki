@@ -1,0 +1,47 @@
+Idle Thoughts for a C Competitive Language
+* Maintain a reasonably familiar syntax
+** Existing C/Java/C# style syntax works pretty well.
+** Like BS2: Retain a C like aesthetic, while using a parser design that does not depend on prior context.
+** Java syntax has some nice points, but preferable is to avoid needless awkwardness/verbosity.
+* Performance and Footprint are important.
+** Should not be needlessly slower than doing a similar task in C.
+** Should not casually waste memory compared with doing similar in C.
+*** This was a weak area for Java, besides just the GC, in that much of its design wastes memory for stupid reasons.
+* GC can be nice, but should not be a required feature, and is not always ideal.
+** Code should be able to be written in a way where garbage is not implicitly generated.
+** Wherever reasonable, object lifetime should be statically knowable.
+
+Type System:
+* Static for the simple cases.
+* Pointers for "when needed".
+** Like C#, may require special "permission" to use raw pointers.
+** A similar role to C-pointers can be approximated in many cases by array-offsetting.
+* Simple Object System
+** Single Inheritance (For 'class' objects).
+** No Inheritance for 'struct' objects.
+** Will probably support interfaces for classes and structs.
+*** Structs may implement an interface, but will only have non-virtual methods.
+* Say 'No' to Generics
+** Role can be served sufficiently with 'var' and 'auto' types.
+** If it can't be done with these, maybe, you know, rethink what you are doing.
+* The 'var' type
+** The var type will be dynamic, but may be type-inferred internally when appropriate.
+** Using var in an argument list or member variable will typically assume dynamic typing.
+* The 'auto' type
+** The auto type will statically infer the type, and raise a compiler error if this fails.
+** Using auto in an argument list will "request" type specialization similar to generics.
+** The implementation may, at its discretion, decay an 'auto' into a 'var' (Excessive Specialization)
+
+Scope:
+* Scope will follow the rule of lexical visibility ordering.
+** Dynamically scoped variables will exist, but their visibility will be part of the lexical scope.
+* A limited form of static delegation scoping will exist.
+** Package/Namespace scoping will be a subset of delegation scoping.
+** Only bindings which are statically visible from the point of use will be visible.
+*** Implicitly, 'this' may be an delegation scoped variable holding an instance of the parent class.
+*** A package may be implicitly an object type holding everything else as members.
+* Packages and namespaces will be considered synonymous here (regardless of keyword chosen).
+* Implicit visibility will exist between translation units between two entities within a single namespace.
+** Any visibility outside of the current namespace will be via import/using.
+*** Using will be within the lexical scope of the target entity, rather than part of the namespace.
+

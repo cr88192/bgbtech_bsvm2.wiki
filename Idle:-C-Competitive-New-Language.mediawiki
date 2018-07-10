@@ -1,12 +1,12 @@
-Idle Thoughts for a C Competitive Language
+Idle Thoughts for a C Competitive Language ("Phi?")
 * Maintain a reasonably familiar syntax
 ** Existing C/Java/C# style syntax works pretty well.
 ** Like BS2: Retain a C like aesthetic, while using a parser design that does not depend on prior context.
 ** Java syntax has some nice points, but preferable is to avoid needless awkwardness/verbosity.
 * Performance and Footprint are important.
 ** Should not be needlessly slower than doing a similar task in C.
-** Should not casually waste memory compared with doing similar in C.
-*** This was a weak area for Java, besides just the GC, in that much of its design wastes memory for stupid reasons.
+** Should not needlessly waste memory compared with doing similar tasks in C.
+*** This was a weak area for languages like Java and similar.
 * GC can be nice, but should not be a required feature, and is not always ideal.
 ** Code should be able to be written in a way where garbage is not implicitly generated.
 ** Wherever reasonable, object lifetime should be statically knowable.
@@ -19,8 +19,9 @@ Type System:
 * Simple Object System
 ** Single Inheritance (For 'class' objects).
 ** No Inheritance for 'struct' objects.
-** Will probably support interfaces for classes and structs.
-*** Structs may implement an interface, but will only have non-virtual methods.
+** Will support interfaces for classes and structs.
+*** Structs may implement an interface, but may only have non-virtual methods.
+*** ? Struct interfaces will follow value-type semantics?
 * Say 'No' to Generics
 ** Role can be served sufficiently with 'var' and 'auto' types.
 ** If it can't be done with these, maybe, you know, rethink what you are doing.
@@ -44,4 +45,76 @@ Scope:
 * Implicit visibility will exist between translation units between two entities within a single namespace.
 ** Any visibility outside of the current namespace will be via import/using.
 *** Using will be within the lexical scope of the target entity, rather than part of the namespace.
+* The type signature of a method will be treated as part of the name for a method.
+** A function or method may be referred to by value, provided either:
+*** The name is not overloaded, such that the name is unambiguous.
+*** The name used includes the signature (this "may" require an indirect notation).
 
+Objects:
+* Objects will be divided into several categories:
+** Structs
+*** Will follow value-type semantics.
+** Class Instance Objects
+*** Will follow reference type semantics, with either dynamic or automatic lifetime.
+** Dynamic and Ex-Nihilo Objects
+*** Will follow reference type semantics, with either dynamic or automatic lifetime.
+*** Dynamic objects will be a special-case subtype of Class/Instance objects.
+**** However, they may be modified or extended dynamically at runtime.
+**** If any class in an inheritance tree is dynamic, all subclasses are dynamic.
+*** Ex-Nihilo objects are a special case of dynamic objects, but will lack a parent class.
+**** In some cases, they may lack an instance which exists at runtime.
+**** A value-type special case may exist, which will behave like an anonymous struct.
+**** Conceptually, binding environments will exist as ex-nihilo objects.
+
+Strings:
+* Will be an opaque type with an implementation-defined representation.
+** String instances will be immutable.
+** Their exact representation and identity will be at the discretion of the compiler.
+*** Most likely, will exist as a pointer into an interned string table.
+* Semantic character representation will be UTF-16.
+** The implementation may use an ASCII/Codepage representation if the characters fit.
+* Within a program image, any two string literals with equivalent character representation will share identity.
+** This is not required of strings which are created dynamically.
+** Nor is it required of literals which exist within different binaries.
+*** Going further would require interning all strings within a shared runtime.
+*** An implementation is allowed to have such universal interning of string literals.
+
+Object Lifetime:
+* Dynamic/Heap: The object may exist for an indeterminate period of time.
+** Will be typically be allocated on the heap.
+** Either GC or explicit user action will be needed to end its lifetime.
+*** The 'delete' keyword may exist as a hint that the object's lifetime has ended.
+*** The behavior of accessing an object following a 'delete' statement is undefined.
+** Objects or arrays created with "new()" will generally have dynamic lifetime.
+* Automatic: The object only exists within the parent scope of its creation.
+** The object's lifetime will necessarily end when the parent scope exits.
+*** Will typically be allocated on the stack.
+** Passing an object reference outside the parent scope will not be allowed.
+*** Doing so may trigger a compiler error or runtime exception.
+*** References to an object with automatic lifetime may only exist in locations which do not exceed its lifetime.
+*** As such, assignments to member variables of heap objects, or to global or static variables, is not allowed.
+* Static: The object will exist for the lifetime of the program.
+** Will likely be allocated in the ".data" or ".bss" section of a program binary.
+* Synthetic: Represents an object which does not necessarily exist nor have an identity at runtime.
+** An ex-nihilo object may default to this unless stored in a variable.
+** An object defaulting to a synthetic lifetime may decay to one with a dynamic, automatic, or static lifetime.
+*** In this case, the object will be materialized for the scope in which it exists.
+*** The type of a synthetic object need not exist within the static typesystem.
+
+Arrays and Pointers Types:
+* "type[]" will declare an array reference.
+** This reference may refer to a location anywhere within another array.
+** This reference may not refer to a location outside the bounds of the array.
+*** Attempting to compose such a reference will result in a bounds-checking failure.
+** Attempting to access with an index which falls out of bounds will result in a bounds-check failure.
+** Will have otherwise similar syntax and behavior to a C pointer.
+* "type[size]" will declare a fixed array.
+** With a local variable, the array will have an automatic lifetime.
+** With a class or structure member, the array will be inline within to the host object.
+** With a package-scoped variable, it will have a static lifetime.
+* "*type" will declare a raw pointer.
+** Usage may be restricted to "unsafe" code, which may be disallowed in some cases.
+** Will not perform any sort of type or bounds checks.
+* "&type" will declare a reference to a type.
+** Will allow passing a value by reference.
+** Will exist internally as an object pointer.

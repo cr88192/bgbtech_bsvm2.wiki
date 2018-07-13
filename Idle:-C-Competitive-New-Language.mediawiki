@@ -10,6 +10,8 @@ Idle Thoughts for a C Competitive Language ("Phi?")
 * GC can be nice, but should not be a required feature, and is not always ideal.
 ** Code should be able to be written in a way where garbage is not implicitly generated.
 ** Wherever reasonable, object lifetime should be statically knowable.
+** Manual MM is likely to be the default for embedded targets.
+*** When developing on a PC or similar, it may instead make more sense to detect memory leaks.
 
 Type System:
 * Static for the simple cases.
@@ -118,3 +120,18 @@ Arrays and Pointers Types:
 * "&type" will declare a reference to a type.
 ** Will allow passing a value by reference.
 ** Will exist internally as an object pointer.
+
+Basic Types:
+* byte/sbyte/ubyte: Bytes, byte defaults to ubyte
+* short/ushort: 16-bit short
+* int/uint: 32-bit int
+* long/ulong: 64-bit long
+* half: 16-bit float
+* float: 32 bit float
+* double: 64-bit double
+
+Non-Base Types
+* auto: inferred type, compiler is to infer the type from its point of use.
+* var: Dynamic tagged type (nominally a 64-bit tagged reference)
+* string: String
+* object: Any sort of object instance, like variant but excludes types that are not object instances.

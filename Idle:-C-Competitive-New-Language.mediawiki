@@ -114,7 +114,7 @@ Arrays and Pointers Types:
 ** With a local variable, the array will have an automatic lifetime.
 ** With a class or structure member, the array will be inline within to the host object.
 ** With a package-scoped variable, it will have a static lifetime.
-* "*type" will declare a raw pointer.
+* "*type" or "type*" will declare a raw pointer.
 ** Usage may be restricted to "unsafe" code, which may be disallowed in some cases.
 ** Will not perform any sort of type or bounds checks.
 * "&type" will declare a reference to a type.
@@ -132,7 +132,45 @@ Basic Types:
 
 Non-Base Types
 * auto: inferred type, compiler is to infer the type from its point of use.
-* var: Dynamic tagged type (nominally a 64-bit tagged reference)
+* var: Dynamic tagged / variant type (nominally a 64-bit tagged reference)
+** Use of var will incur a runtime cost.
+** The representation of a value of a variant type will be implementation defined.
 * string: String
 * object: Any sort of object instance, like variant but excludes types that are not object instances.
-** Also excludes structs.
+** Will exclude struct or other value types.
+
+=== Object ===
+
+Struct Layout:
+* Structs will be laid out in a way roughly equivalent to that of C structures.
+* The payload proper will not contain any headers or metadata.
+* There will not be any virtual methods, and there will not be any vtable pointer.
+* A struct may exist on the stack and thus will lack any implicit header.
+* The compiler is responsible to emit the code necessary to copy a struct's in-memory representation.
+* ? A struct may provide methods to call when a struct is copied or goes out of scope.
+** Similar to copy-constructors and destructors.
+
+
+Class Layout:
+* Will consist of a VTable Pointer, Dynamic Pointer, and object payload data.
+* Following the payload will be any interface VTables.
+** These will consist of a raw vtable pointer, with the VTable having an offset back to the base object.
+
+
+=== Variant ===
+
+Possible, LSB tagged variant (64-bit reference, 48-bit address space):
+* ...xx_x000: Object Reference
+** Low 48 bits, Address
+** High 16 bits, Object Type
+* ...xx_x001: Flonum (Double)
+* ...xx_x010: Fixnum A (62 bit)
+* ...xx_x011: Short Array Reference
+** Low 48 bits hold Array Object
+** High 16 bits hold Base Index
+* ...xx_x100: -
+* ...xx_x101: -
+* ...xx_x110: Fixnum B (62 bit)
+* ...xx_x111: -
+
+Arrays offset by more that 64k entries will need to use an indirect encoding, consisting of a value-type holding both an array object and a base index.

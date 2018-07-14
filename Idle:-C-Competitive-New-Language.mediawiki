@@ -138,6 +138,14 @@ Non-Base Types
 * string: String
 * object: Any sort of object instance, like variant but excludes types that are not object instances.
 ** Will exclude struct or other value types.
+* Pointers: Raw memory address, no type information.
+
+Synthetic Types:
+* Symbols
+* Types
+* Packages / Namespaces
+* Non-instanced ex-nihilo objects.
+
 
 === Object ===
 
@@ -154,7 +162,33 @@ Struct Layout:
 Class Layout:
 * Will consist of a VTable Pointer, Dynamic Pointer, and object payload data.
 * Following the payload will be any interface VTables.
-** These will consist of a raw vtable pointer, with the VTable having an offset back to the base object.
+** These will consist of a raw VTable pointer, with the VTable having an offset back to the base object.
+
+VTable Layout:
+* Index 0: Class Info
+* Index 1: Base Offset
+* Index 2: Resv
+* Index 3: Resv
+* Index 4: Virtual Method 0
+* ...
+
+The ABI used will most likely be a variant of the target's C ABI.
+
+Non-virtual methods will be called directly rather than via a vtable.
+* Methods will default to non-virtual unless the 'virtual' keyword is used.
+* Attempting to override a non-virtual method will be an error.
+
+
+=== Memory Object ===
+
+Heap allocated memory objects will be represented as a pointer to the start of the object payload.
+An object header will directly precede this payload.
+
+An Runtime API will be used for memory-management tasks.
+* Will support allocation and freeing of memory objects.
+* Will support associating a type-tag with said objects.
+* Will support getting the base, size, and tag of heap objects.
+** These calls will gracefully handle being given an invalid or non-heap address.
 
 
 === Variant ===
@@ -173,4 +207,4 @@ Possible, LSB tagged variant (64-bit reference, 48-bit address space):
 * ...xx_x110: Fixnum B (62 bit)
 * ...xx_x111: -
 
-Arrays offset by more that 64k entries will need to use an indirect encoding, consisting of a value-type holding both an array object and a base index.
+Arrays offset by more that 64k entries would need to use an indirect encoding, consisting of a value-type holding both an array object and a base index.

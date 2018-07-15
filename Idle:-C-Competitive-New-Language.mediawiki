@@ -74,6 +74,7 @@ Basic Types:
 * half: 16-bit float
 * float: 32 bit float
 * double: 64-bit double
+* char: 16-bit unsigned integer, nominally holding a UTF-16 codepoint.
 
 Non-Base Types
 * auto: inferred type, compiler is to infer the type from its point of use.
@@ -128,6 +129,9 @@ Arrays and Pointers Types:
 * "type&" will declare a reference to a type.
 ** Will allow passing a value by reference.
 ** Will exist internally as an object pointer.
+
+An array object may have multiple headers or be spanned to help support larger arrays.
+* This has cost, but may be a "necessary evil" to support bounds-checking.
 
 
 === Object ===
@@ -252,7 +256,7 @@ Use of the 'native' modifier:
 
 Examples:
  native void* foo(long size);  //import foo from C
- native int bar(int x, int y) { return(x+y); } // export bar to C
+ native int bar(int x, int y) { x+y } // export bar to C
 
 
 == Syntax ==
@@ -260,6 +264,11 @@ Examples:
 Syntax:
 * Will use a superficially C family syntax.
 ** For now, not going to bother with a BNF, but most of it should be obvious enough.
+* Will use the BS/BS2 syntax that if a function ends with an expression (with no semicolon), it will be interpreted as-if it were part of a return statement.
+* For most purposes, "obj.name" and "obj->name" will be regarded as equivalent.
+* Using + or - on a pointer will adjust its value by a scaled displacement.
+* Using + or - on an array will adjust its base index by this amount.
+
 
 Modifiers:
 * abstract
@@ -286,3 +295,10 @@ Declaration Keywords:
 * struct
 * union
 * using
+
+Example Class:
+ public class Foo extends Bar implements IBaz {
+   public int x;
+   public int addx(int y) { x+y }
+ }
+

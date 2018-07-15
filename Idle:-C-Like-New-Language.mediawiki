@@ -1,13 +1,14 @@
 
 == General Thoughts ==
 
-Idle Thoughts for a C Competitive Language ("Phi?")
+Idle Thoughts for a Vaguely C-Like Language ("Phi?")
 * Maintain a reasonably familiar syntax
 ** Existing C/Java/C# style syntax works pretty well.
 ** Similar to BS2, will retain a C like aesthetic, while using a parser design that does not depend on prior context.
 ** Java syntax has some nice points, but preferable is to avoid needless awkwardness/verbosity.
 * Performance and Footprint are important.
 ** Should not be needlessly slower than doing a similar task in C.
+*** Granted, there will be tradeoffs.
 ** Should not needlessly waste memory compared with doing similar tasks in C.
 *** This was a weak area for languages like Java and similar.
 * GC can be nice, but should not be a required feature, and is not always ideal.
@@ -18,8 +19,21 @@ Idle Thoughts for a C Competitive Language ("Phi?")
 * Will allow declarations at package scope, as well as freeform structure.
 ** There is no actually good reason IMO to require declarations to be within a class.
 
+Differences from C:
+* Will use a package/namespace system, and support function overloading.
+* Will aim to be type-safe and memory safe by default.
+** Though, will allow sidestepping these when needed.
+* Will have an object system and a few other "advanced" features.
+* Will rely on importing rather than on header inclusion.
+* Will probably not use a textual preprocessor.
+** Some debate, there are possible uses for this.
 
-Scope:
+Doubts:
+* Is there really a point?
+* Does this language aim too high, would a simpler procedural language be better?
+
+
+Variable Scope:
 * Scope will follow the rule of lexical visibility ordering.
 ** Dynamically scoped variables will exist, but their visibility will be defined relative to the lexical scope.
 * A limited form of static delegation scoping will exist.
@@ -35,9 +49,7 @@ Scope:
 ** Any visibility outside of the current namespace will be via import/using.
 *** Using will be within the lexical scope of the target entity, rather than part of the namespace.
 * The type signature of a method will be treated as part of the name for a method.
-** A function or method may be referred to by value, provided either:
-*** The name is not overloaded, such that the name is unambiguous.
-*** The name used includes the signature (this "may" require an indirect notation).
+** A function or method may be referred to by value, provided the name is not overloaded.
 
 
 == Type System ==
@@ -75,6 +87,8 @@ Basic Types:
 * float: 32 bit float
 * double: 64-bit double
 * char: 16-bit unsigned integer, nominally holding a UTF-16 codepoint.
+** Will represent a nominal character, not necessarily its representation within a string.
+
 
 Non-Base Types
 * auto: inferred type, compiler is to infer the type from its point of use.
@@ -220,32 +234,32 @@ An Runtime API will be used for memory-management tasks.
 === Variant ===
 
 One possible, LSB tagged variant (64-bit reference, 48-bit address space):
-* ...xx_x000: Object Reference
+* 000: Object Reference
 ** Low 48 bits, Address
 ** High 16 bits, Object Type
-* ...xx_x001: Flonum (Double)
-* ...xx_x010: Fixnum A (62 bit)
-* ...xx_x011: Short Array Reference
+* 001: Flonum (Double)
+* 010: Fixnum A (62 bit)
+* 011: Short Array Reference
 ** Low 48 bits hold Array Object
 ** High 16 bits hold Base Index
-* ...xx_x100: -
-* ...xx_x101: -
-* ...xx_x110: Fixnum B (62 bit)
-* ...xx_x111: -
+* 100: -
+* 101: -
+* 110: Fixnum B (62 bit)
+* 111: -
 
 Arrays offset by more that 64k entries would need to use an indirect encoding, consisting of a value-type holding both an array object and a base index.
 
 Another option is to use MSB tagged variant.
 
 
-== Namespaces ==
+== Packages / Namespaces ==
 
 Some Namespaces will be defined here:
 * sysrtl: System Runtime Library
 ** sysrtl.io: File IO and Similar
 ** sysrtl.mem: Memory Management
 *** Will define basically similar functions to those in C.
-*** These functions will be implicitly unsafe, as they will bypass the normal memory abstractions.
+*** These functions will be implicitly unsafe, as they bypass the normal memory abstractions.
 
 Use of the 'native' modifier:
 * Use on a namespace implies that its contents should be exported to C.
@@ -258,11 +272,26 @@ Examples:
  native void* foo(long size);  //import foo from C
  native int bar(int x, int y) { x+y } // export bar to C
 
+Possible Syntax  A:
+ package foo {
+   import bar;
+ }
+
+Possible Syntax B:
+ namespace foo {
+   using bar;
+ }
+
+Possible Syntax C (Compromise):
+ namespace foo {
+   import bar;
+ }
+
 
 == Syntax ==
 
 Syntax:
-* Will use a superficially C family syntax.
+* Will use a syntax superficially similar to other C family languages.
 ** For now, not going to bother with a BNF, but most of it should be obvious enough.
 * Will use the BS/BS2 syntax that if a function ends with an expression (with no semicolon), it will be interpreted as-if it were part of a return statement.
 * For most purposes, "obj.name" and "obj->name" will be regarded as equivalent.
@@ -290,8 +319,10 @@ Declaration Keywords:
 * enum
 * extends
 * implements
+* import
 * interface
 * namespace
+* package
 * struct
 * union
 * using

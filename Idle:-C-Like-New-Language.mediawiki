@@ -229,6 +229,28 @@ An Runtime API will be used for memory-management tasks.
 * Will support associating a type-tag with said objects.
 * Will support getting the base, size, and tag of heap objects.
 ** These calls will gracefully handle being given an invalid or non-heap address.
+** Possible: Allow "privileged" user code to hook the memory allocation subsystem and supply a custom allocator?
+*** Possible: Have an IMalloc interface, with the default malloc implementing IMalloc?
+
+Possible IMalloc:
+ public interface IMalloc {
+   public:  //(borrows syntax from C++)
+   void* malloc(long size);
+   void* mallocTag(long size, ushort tag);
+   void free(void* ptr);
+   void* realloc(void* ptr, long newsz);
+   void* getBase(void* ptr);
+   long getSize(void* ptr);
+   ushort getTag(void* ptr);
+ }
+
+Note, as in BS2, will have a separate "new" and "new!" keyword, with the latter performing automatic allocation.
+ {
+   MyObj obj;
+   obj=new! MyObj();
+   ...
+   //Lifetime of obj ends here
+ }
 
 
 === Variant ===

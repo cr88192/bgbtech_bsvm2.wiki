@@ -324,6 +324,7 @@ Declaration Keywords:
 * namespace
 * package
 * struct
+* typedef
 * union
 * using
 
@@ -333,3 +334,8 @@ Example Class:
    public int addx(int y) { x+y }
  }
 
+
+Example Typedef:
+  typedef ulong sz64_t;  //create a type sz64_t as an alias for ulong
+
+Note that typedef visibility will also follow lexical scope rules, and typedefs may be imported.
